@@ -63,3 +63,39 @@ a { color: inherit; text-decoration: none; }
 @keyframes shimmer {
   to { background-position: -200% 0; }
 }
+
+
+/* Navbar */
+.nav { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.site-header a, .site-header .link-btn { color: #fff; }
+.brand { font-weight: 700; font-size: 1.1rem; }
+.nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; font-size: 0.95rem; }
+.nav-user { color: #cbd5e1; }
+.count-badge { background: #fff; color: #1f3a5f; border-radius: 999px; padding: 0.05rem 0.5rem; font-size: 0.8rem; font-weight: 700; }
+.link-btn { background: none; border: none; padding: 0; cursor: pointer; font: inherit; text-decoration: underline; }
+
+/* Buttons */
+.btn { background: #1f3a5f; color: #fff; border: 1px solid #1f3a5f; border-radius: 6px; padding: 0.55rem 1rem; font: inherit; cursor: pointer; }
+.btn:hover { background: #2a4d7e; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-outline { background: #fff; color: #1f3a5f; }
+.btn-outline:hover { background: #eef2f8; }
+
+/* Book card layout (button below the link) */
+.book-card-link { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
+
+/* Forms */
+.form-card { max-width: 460px; margin: 1rem auto; background: #fff; border: 1px solid #e1e4ea; border-radius: 10px; padding: 1.5rem; }
+.form-card h1 { margin-top: 0; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; font-weight: 600; font-size: 0.95rem; }
+.field input, .field select { padding: 0.6rem 0.8rem; border: 1px solid #c5cad3; border-radius: 6px; font: inherit; font-weight: 400; }
+.field-row { display: flex; gap: 1rem; }
+.field-row .field { flex: 1; }
+.form-error { color: #b3261e; margin: 0 0 1rem; }
+.notice { background: #e8eef7; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; }
+.notice p { margin: 0.25rem 0 0; }
+
+/* Reading list */
+.list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.75rem; }
+.list-item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: #fff; border: 1px solid #e1e4ea; border-radius: 8px; padding: 0.75rem 1rem; }
+.list-item p { margin: 0.15rem 0 0; }
