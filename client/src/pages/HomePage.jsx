@@ -8,6 +8,7 @@ export default function HomePage() {
   const [search, setSearch] = useState('');
   const [genreId, setGenreId] = useState('');
   const [genres, setGenres] = useState([]);
+  const [sortBy, setSortBy] = useState('title');
 
   useEffect(() => {
     fetch(`${API}/genres`)
@@ -29,8 +30,14 @@ export default function HomePage() {
             </option>
           ))}
         </select>
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label="Sort books">
+          <option value="title">Sort by title</option>
+          <option value="author">Sort by author</option>
+          <option value="year">Sort by year</option>
+        </select>
       </div>
-      <BookGrid search={search} genreId={genreId} />
+      {/* <BookGrid search={search} genreId={genreId} /> */}
+      <BookGrid search={search} genreId={genreId} sortBy={sortBy} />
     </section>
   );
 }
