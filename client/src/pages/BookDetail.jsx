@@ -1,3 +1,4 @@
+import ReadingListButton from '../components/ReadingListButton.jsx';
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -54,6 +55,7 @@ export default function BookDetail() {
               </>
             )}
           </dl>
+          <ReadingListButton book={book} />
         </article>
       )}
     </section>
