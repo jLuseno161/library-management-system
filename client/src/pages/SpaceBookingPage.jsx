@@ -1,33 +1,58 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { authFetch } from '../authFetch.js';
 
-const SPACES = ['Study Room A', 'Study Room B', 'Quiet Zone', 'Computer Lab', 'Meeting Room'];
-const EMPTY = { space: '', date: '', startTime: '', endTime: '' };
+const API = import.meta.env.VITE_API_URL;
+const EMPTY = { spaceId: '', date: '', startTime: '', endTime: '' };
 
-// Today as YYYY-MM-DD in the local time zone, used as the earliest bookable date.
+// Today as YYYY-MM-DD in local time, the earliest bookable date.
 const today = () => new Date().toLocaleDateString('en-CA');
 
 export default function SpaceBookingPage() {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
+  const [spaces, setSpaces] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState(null);
   const [confirmed, setConfirmed] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    fetch(`${API}/spaces`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then(setSpaces)
+      .catch(() => setSpaces([]));
+  }, []);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    setConfirmed(null);
 
-    if (!form.space || !form.date || !form.startTime || !form.endTime) {
+    if (!form.spaceId || !form.date || !form.startTime || !form.endTime) {
       return setError('Please fill in every field.');
     }
-    if (form.date < today()) return setError('Choose today or a future date.');
     if (form.endTime <= form.startTime) return setError('End time must be after start time.');
 
-    // TODO: POST this to a bookings endpoint once the API has one.
-    setConfirmed(form);
-    setForm(EMPTY);
+    setSubmitting(true);
+    try {
+      // Combine the local date and time, then send as an ISO timestamp.
+      const booking = await authFetch('/bookings', token, {
+        method: 'POST',
+        body: JSON.stringify({
+          spaceId: Number(form.spaceId),
+          startTime: new Date(`${form.date}T${form.startTime}`).toISOString(),
+          endTime: new Date(`${form.date}T${form.endTime}`).toISOString(),
+        }),
+      });
+      setConfirmed(booking);
+      setForm(EMPTY);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -37,9 +62,10 @@ export default function SpaceBookingPage() {
 
       {confirmed && (
         <div className="notice" role="status">
-          <strong>Booking request captured</strong>
+          <strong>Booked: {confirmed.space.name}</strong>
           <p>
-            {confirmed.space} on {confirmed.date}, {confirmed.startTime} to {confirmed.endTime}
+            {new Date(confirmed.startTime).toLocaleString()} to{' '}
+            {new Date(confirmed.endTime).toLocaleTimeString()}
           </p>
         </div>
       )}
@@ -47,10 +73,12 @@ export default function SpaceBookingPage() {
       <form onSubmit={handleSubmit}>
         <label className="field">
           Space
-          <select name="space" value={form.space} onChange={handleChange} required>
+          <select name="spaceId" value={form.spaceId} onChange={handleChange} required>
             <option value="">Select a space...</option>
-            {SPACES.map((s) => (
-              <option key={s} value={s}>{s}</option>
+            {spaces.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} (seats {s.capacity})
+              </option>
             ))}
           </select>
         </label>
@@ -69,7 +97,9 @@ export default function SpaceBookingPage() {
           </label>
         </div>
         {error && <p className="form-error" role="alert">{error}</p>}
-        <button type="submit" className="btn">Request booking</button>
+        <button type="submit" className="btn" disabled={submitting}>
+          {submitting ? 'Booking...' : 'Request booking'}
+        </button>
       </form>
     </section>
   );
