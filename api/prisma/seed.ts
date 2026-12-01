@@ -32,9 +32,12 @@ const catalog: Record<string, { title: string; author: string; isbn: string; yea
 
 async function main() {
   // Clear in dependency order so the seed is re-runnable
+  await prisma.booking.deleteMany();
+  await prisma.borrowRequest.deleteMany();
   await prisma.review.deleteMany();
   await prisma.book.deleteMany();
   await prisma.genre.deleteMany();
+  await prisma.space.deleteMany();
   await prisma.user.deleteMany();
 
   for (const [genreName, books] of Object.entries(catalog)) {
@@ -61,6 +64,16 @@ async function main() {
         { email: 'patron@library.test', name: 'Pat Ron', role: 'PATRON', password: passwordHash },
       ],
   });
+  
+  await prisma.space.createMany({
+  data: [
+    { name: 'Study Room A', capacity: 4 },
+    { name: 'Study Room B', capacity: 4 },
+    { name: 'Quiet Zone', capacity: 20 },
+    { name: 'Computer Lab', capacity: 15 },
+    { name: 'Meeting Room', capacity: 10 },
+  ],
+});
 
   const [genres, books] = await Promise.all([prisma.genre.count(), prisma.book.count()]);
   console.log(`Seeded ${genres} genres and ${books} books`);
